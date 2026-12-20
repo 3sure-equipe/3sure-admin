@@ -6,6 +6,7 @@ import { Avatar, Empty, Field, Kpi, Modal, PartnerSelect, useForm, useRun } from
 import { insert, remove, update, useTable } from '../lib/db'
 import { brl, fmtDate, today, waLink, isoDate, parseDate } from '../lib/format'
 import { PAYMENT_METHODS, SEGMENTS, SERVICES, nfcModelLabel, serviceLabel } from '../lib/options'
+import { MapPreview } from '../components/MapPreview'
 import { PLAN_KINDS, buildPlanEntries, type PlanInput } from '../lib/payments'
 import { mrr } from '../lib/finance'
 import type { Client, ClientStatus } from '../lib/types'
@@ -345,6 +346,9 @@ export function ClientForm({ client, onClose, prefill }: { client: Client | null
         <Field label="Link do site entregue">
           <input placeholder="https://" {...bind('site_url')} />
         </Field>
+        <div className="full">
+          <MapPreview name={v.name} city={v.city} />
+        </div>
         <Field label="Serviços contratados" full>
           <div className="chips">
             {SERVICES.map((s) => (

@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, Nfc, Plus, Trash2, TrendingUp, Coins, Package, Boo
 import { PageHead } from '../components/Layout'
 import { Avatar, Empty, Field, Kpi, Modal, PartnerSelect, useForm, useRun } from '../components/ui'
 import { BarChart } from '../components/BarChart'
+import { MapPreview } from '../components/MapPreview'
 import { insert, remove, update, useTable } from '../lib/db'
 import { addMonths, brl, brlShort, fmtDate, monthKey, monthLabel, MONTHS, relDay, today, waLink } from '../lib/format'
 import { NFC_MODELS, PAYMENT_METHODS, nfcModelLabel } from '../lib/options'
@@ -15,9 +16,9 @@ const PRE_TAG = 'Pré-venda NFC'
 export const isPreSale = (l: Lead) => (l.notes ?? '').startsWith(PRE_TAG)
 const parsePre = (l: Lead) => {
   const [first, ...rest] = (l.notes ?? '').split('\n')
-  const m = first.match(/·\s*(\d+)×\s*(.+)$/)
+  const m = first.match(/·\s*(\d+)×\s*(.+?)(?:\s+·\s+em\s+(.+))?$/)
   const model = NFC_MODELS.find((x) => x.label === m?.[2]?.trim())?.id ?? 'google'
-  return { quantity: Number(m?.[1]) || 1, model, notes: rest.join('\n').trim() }
+  return { quantity: Number(m?.[1]) || 1, model, city: m?.[3]?.trim() ?? '', notes: rest.join('\n').trim() }
 }
 
 const profit = (s: NfcSale) => Number(s.quantity) * (Number(s.unit_price) - Number(s.unit_cost))
@@ -101,6 +102,7 @@ export function VendasNfc() {
                     <div className="title">{l.business}</div>
                     <div className="meta">
                       {pr.quantity}× {nfcModelLabel(pr.model)}
+                      {pr.city && ` · ${pr.city}`}
                       {Number(l.estimated_value) > 0 && ` · ${brl(l.estimated_value)}`}
                       {pr.notes && ` · ${pr.notes.split('\n')[0]}`}
                     </div>
@@ -424,7 +426,7 @@ function SaleForm({ sale, onClose, fromLead }: { sale: NfcSale | null; onClose: 
 function PreSaleForm({ lead, onClose }: { lead: Lead | null; onClose: () => void }) {
   const run = useRun()
   const { partner } = useAuth()
-  const pre = lead ? parsePre(lead) : { quantity: 1, model: 'google', notes: '' }
+  const pre = lead ? parsePre(lead) : { quantity: 1, model: 'google', city: 'Porto Alegre', notes: '' }
   const [f, setF] = useState({
     business: lead?.business ?? '',
     contact_name: lead?.contact_name ?? '',
@@ -432,6 +434,7 @@ function PreSaleForm({ lead, onClose }: { lead: Lead | null; onClose: () => void
     instagram: lead?.instagram ?? '',
     model: pre.model,
     quantity: pre.quantity,
+    city: pre.city,
     estimated_value: Number(lead?.estimated_value) || 0,
     next_action_date: lead?.next_action_date ?? '',
     owner: lead?.owner ?? partner?.id ?? null,
@@ -441,7 +444,7 @@ function PreSaleForm({ lead, onClose }: { lead: Lead | null; onClose: () => void
 
   const save = async () => {
     if (!f.business.trim()) return
-    const header = `${PRE_TAG} · ${Math.max(1, Number(f.quantity) || 1)}× ${nfcModelLabel(f.model)}`
+    const header = `${PRE_TAG} · ${Math.max(1, Number(f.quantity) || 1)}× ${nfcModelLabel(f.model)}${f.city.trim() ? ` · em ${f.city.trim()}` : ''}`
     const payload: Partial<Lead> = {
       business: f.business.trim(),
       contact_name: f.contact_name,
@@ -492,6 +495,12 @@ function PreSaleForm({ lead, onClose }: { lead: Lead | null; onClose: () => void
         <Field label="Estabelecimento *">
           <input autoFocus value={f.business} onChange={(e) => set('business', e.target.value)} />
         </Field>
+        <Field label="Cidade">
+          <input value={f.city} onChange={(e) => set('city', e.target.value)} />
+        </Field>
+        <div className="full">
+          <MapPreview name={f.business} city={f.city} />
+        </div>
         <Field label="Pessoa de contato">
           <input value={f.contact_name} onChange={(e) => set('contact_name', e.target.value)} />
         </Field>
