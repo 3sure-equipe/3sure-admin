@@ -43,3 +43,23 @@ Sem configurar o Supabase, o painel abre em **modo demonstração** (dados de ex
 - **Sócios (nomes/e-mails):** `src/config/partners.ts` **e** a função `is_partner()` no SQL
 - **Listas (serviços, modelos de NFC, categorias):** `src/lib/options.ts`
 - **Logo:** `public/logo-full-t.png`, `public/logo-icon.png`
+
+## Lembretes por e-mail (automático)
+
+Todo dia por volta das **8h (horário de Brasília)** a Vercel chama `/api/lembretes`.
+Cada sócio recebe um e-mail com as demandas da Agenda que são dele (ou de "Todos os sócios") e estão
+**atrasadas, vencem hoje ou vencem amanhã**. Se não houver nada, nenhum e-mail é enviado.
+
+Variáveis na Vercel (Settings → Environment Variables), **sem** o prefixo `VITE_`:
+
+| Variável | O que é |
+|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave **secreta** do Supabase (Project Settings → API Keys → `secret` / `service_role`) |
+| `GMAIL_USER` | `3sure.equipe@gmail.com` |
+| `GMAIL_APP_PASSWORD` | Senha de app do Gmail (Conta Google → Segurança → Verificação em duas etapas → Senhas de app) |
+| `CRON_SECRET` | Uma senha qualquer, longa, que protege o endereço |
+
+Testar na hora (sem enviar): `https://3sure-admin.vercel.app/api/lembretes?chave=SEU_CRON_SECRET&simular`
+Enviar de verdade agora: `https://3sure-admin.vercel.app/api/lembretes?chave=SEU_CRON_SECRET`
+
+Código: `api/lembretes.ts` (envio) e `api/_lib/lembretes.ts` (quem recebe o quê e o visual do e-mail).
