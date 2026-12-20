@@ -231,3 +231,16 @@ create policy "socios" on public.sites for all to authenticated
 do $$ begin
   alter publication supabase_realtime add table public.sites;
 exception when duplicate_object then null; end $$;
+
+-- ---------------- Permissões (necessário em projetos novos do Supabase) ----------------
+grant usage on schema public to authenticated, service_role;
+
+grant select, insert, update, delete
+  on all tables in schema public to authenticated, service_role;
+
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated, service_role;
+
+grant execute on function public.is_partner() to authenticated;
