@@ -40,6 +40,24 @@ export function Layout() {
   const late = tasks.rows.filter((t) => !t.done && t.due_date && t.due_date <= today() && (t.assignee === partner?.id || t.assignee === 'todos')).length
 
   useEffect(() => setOpen(false), [loc.pathname])
+
+  // No celular as tabelas viram cartões: cada célula recebe o nome da coluna
+  useEffect(() => {
+    const label = () =>
+      document.querySelectorAll('table.table').forEach((t) => {
+        const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '')
+        t.querySelectorAll('tbody tr').forEach((tr) =>
+          [...tr.children].forEach((td, i) => {
+            const l = heads[i] ?? ''
+            if (td.getAttribute('data-label') !== l) td.setAttribute('data-label', l)
+          }),
+        )
+      })
+    label()
+    const mo = new MutationObserver(label)
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

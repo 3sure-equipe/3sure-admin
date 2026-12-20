@@ -1358,3 +1358,138 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------- celular: tudo cabe na largura da tela ---------- */
+.seg {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seg::-webkit-scrollbar {
+  display: none;
+}
+.seg button {
+  white-space: nowrap;
+  flex: none;
+}
+.main {
+  overflow-x: clip;
+}
+@media (max-width: 900px) {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* iPhone dá zoom em campos com letra menor que 16px */
+  input,
+  select,
+  textarea,
+  .input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px !important;
+  }
+  .toolbar > * {
+    max-width: 100%;
+  }
+  .toolbar .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .page-head .actions {
+    width: 100%;
+  }
+  .page-head .actions .seg {
+    flex: 1 1 100%;
+  }
+  .grid.two,
+  .grid.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* tabelas viram cartões */
+  .table-wrap {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  table.table,
+  .table thead,
+  .table tbody,
+  .table tfoot,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .table tfoot tr {
+    background: var(--bg-elev);
+  }
+  .table td {
+    border: 0;
+    padding: 5px 0;
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
+  }
+  .table td:empty {
+    display: none;
+  }
+  .table td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 700;
+    flex: none;
+  }
+  .table td:first-child {
+    display: block;
+    font-size: 15px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .table td:first-child::before {
+    display: none;
+  }
+  .table td:not(:first-child) > *:not(:first-child) {
+    text-align: right;
+  }
+
+  /* funil de prospecção em coluna */
+  .kanban {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+  }
+  .kcol {
+    min-height: 0;
+  }
+
+  .modal .body,
+  .modal header,
+  .modal footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .modal footer {
+    flex-wrap: wrap;
+  }
+}
