@@ -2,6 +2,7 @@
 export const SERVICES = [
   { id: 'site', label: 'Site' },
   { id: 'nfc', label: 'Plaquinha NFC' },
+  { id: 'google', label: 'Perfil no Google' },
   { id: 'cardapio', label: 'Cardápio digital' },
   { id: 'catalogo', label: 'Catálogo online' },
   { id: 'manutencao', label: 'Manutenção' },
@@ -25,7 +26,7 @@ export const NFC_MODELS = [
 ]
 export const nfcModelLabel = (id: string) => NFC_MODELS.find((m) => m.id === id)?.label ?? id
 
-export const PAYMENT_METHODS = ['Pix', 'Dinheiro', 'Cartão', 'Boleto', 'Transferência']
+export const PAYMENT_METHODS = ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito', 'Cartão parcelado', 'Boleto', 'Transferência']
 
 export const IDEA_CATEGORIES = [
   { id: 'produto', label: 'Produto' },

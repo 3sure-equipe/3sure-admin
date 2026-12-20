@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AtSign, MessageCircle, Plus, Search, Trash2, Users, Globe, Wallet, UserCheck, Nfc } from 'lucide-react'
+import { AtSign, MessageCircle, Plus, Search, Trash2, Users, Globe, Wallet, UserCheck, Nfc, CheckCircle2, Circle } from 'lucide-react'
 import { PageHead } from '../components/Layout'
 import { Avatar, Empty, Field, Kpi, Modal, PartnerSelect, useForm, useRun } from '../components/ui'
 import { insert, remove, update, useTable } from '../lib/db'
-import { brl, fmtDate, today, waLink } from '../lib/format'
-import { SEGMENTS, SERVICES, serviceLabel } from '../lib/options'
+import { brl, fmtDate, today, waLink, isoDate, parseDate } from '../lib/format'
+import { PAYMENT_METHODS, SEGMENTS, SERVICES, nfcModelLabel, serviceLabel } from '../lib/options'
+import { PLAN_KINDS, buildPlanEntries, type PlanInput } from '../lib/payments'
 import { mrr } from '../lib/finance'
 import type { Client, ClientStatus } from '../lib/types'
 import { useAuth } from '../lib/auth'
@@ -158,8 +159,14 @@ export function Clientes() {
                       </div>
                     </td>
                     <td className="num">
-                      {brl(c.monthly_fee)}
-                      {c.billing_day ? <div className="small muted">dia {c.billing_day}</div> : null}
+                      {Number(c.monthly_fee) > 0 ? (
+                        <>
+                          {brl(c.monthly_fee)}
+                          {c.billing_day ? <div className="small muted">dia {c.billing_day}</div> : null}
+                        </>
+                      ) : (
+                        <span className="small muted">sem mensalidade</span>
+                      )}
                     </td>
                     <td className="small">{fmtDate(c.start_date, { month: 'short', year: '2-digit' })}</td>
                     <td>
@@ -206,15 +213,78 @@ export function ClientForm({ client, onClose, prefill }: { client: Client | null
     },
   )
 
+  const [hasMonthly, setHasMonthly] = useState(client ? Number(client.monthly_fee) > 0 : prefill?.monthly_fee === undefined || Number(prefill.monthly_fee) > 0)
+  const in30 = () => {
+    const d = parseDate(today())
+    d.setDate(d.getDate() + 30)
+    return isoDate(d)
+  }
+  const [plan, setPlan] = useState<PlanInput>({
+    kind: 'nenhum',
+    description: '',
+    total: client ? Number(client.setup_fee) || 0 : Number(prefill?.setup_fee) || 0,
+    method: 'Pix',
+    firstDate: today(),
+    firstPaid: true,
+    installments: 3,
+    downAmount: 0,
+    deliveryDate: in30(),
+  })
+  const setP = <K extends keyof PlanInput>(k: K, val: PlanInput[K]) => setPlan((p) => ({ ...p, [k]: val }))
+
+  const entries = useTable('finance_entries').rows
+  const sales = useTable('nfc_sales').rows
+  const projectEntries = client
+    ? entries.filter((e) => e.client_id === client.id && !e.recurring && !e.parent_id?.startsWith('client:')).sort((a, b) => a.due_date.localeCompare(b.due_date))
+    : []
+  const clientSales = client ? sales.filter((s) => s.client_id === client.id).sort((a, b) => a.date.localeCompare(b.date)) : []
+  const payItems = [
+    ...clientSales.map((s) => ({
+      key: `n:${s.id}`,
+      date: s.date,
+      title: `Plaquinha NFC ${s.quantity}× ${nfcModelLabel(s.model)}`,
+      meta: s.payment_method || '',
+      amount: Number(s.quantity) * Number(s.unit_price),
+      paid: s.payment_status === 'pago',
+      toggle: () => update('nfc_sales', s.id, { payment_status: s.payment_status === 'pago' ? 'pendente' : 'pago' }, 'atualizou pagamento de'),
+    })),
+    ...projectEntries.map((e) => ({
+      key: e.id,
+      date: e.due_date,
+      title: e.description.replace(` — ${client?.name}`, ''),
+      meta: e.category,
+      amount: Number(e.amount),
+      paid: e.paid,
+      toggle: () => update('finance_entries', e.id, { paid: !e.paid }, e.paid ? 'reabriu' : 'marcou como pago'),
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date))
+  const payTotal = payItems.reduce((a, i) => a + i.amount, 0)
+  const payDone = payItems.filter((i) => i.paid).reduce((a, i) => a + i.amount, 0)
+  const preview = buildPlanEntries(plan, { id: 'x', name: v.name || 'cliente' })
+  const planDesc = () =>
+    plan.description ||
+    (v.services ?? [])
+      .filter((s) => !['nfc', 'manutencao'].includes(s))
+      .map(serviceLabel)
+      .join(' + ')
+
   const toggle = (s: string) => set('services')(v.services?.includes(s) ? v.services.filter((x) => x !== s) : [...(v.services ?? []), s])
 
   const save = async () => {
     if (!v.name?.trim()) return
-    const payload = { ...v, monthly_fee: Number(v.monthly_fee) || 0, setup_fee: Number(v.setup_fee) || 0, billing_day: Number(v.billing_day) || null }
-    const ok = await run(
-      () => (client ? update('clients', client.id, payload) : insert('clients', payload)),
-      client ? 'Cliente atualizado' : 'Cliente cadastrado',
-    )
+    const usePlan = plan.kind !== 'nenhum' && plan.total > 0
+    const payload = {
+      ...v,
+      monthly_fee: hasMonthly ? Number(v.monthly_fee) || 0 : 0,
+      billing_day: hasMonthly ? Number(v.billing_day) || null : null,
+      setup_fee: usePlan ? Number(client?.setup_fee || 0) + plan.total : Number(v.setup_fee) || 0,
+    }
+    const ok = await run(async () => {
+      const saved = client ? (await update('clients', client.id, payload), { id: client.id, name: payload.name ?? client.name }) : await insert('clients', payload)
+      if (usePlan) {
+        for (const e of buildPlanEntries({ ...plan, description: planDesc() }, { id: saved.id, name: saved.name ?? '' })) await insert('finance_entries', e)
+      }
+    }, client ? 'Cliente atualizado' : 'Cliente cadastrado')
     if (ok) onClose()
   }
 
@@ -284,18 +354,143 @@ export function ClientForm({ client, onClose, prefill }: { client: Client | null
             ))}
           </div>
         </Field>
-        <Field label="Mensalidade (R$)">
-          <input type="number" min={0} step="0.01" {...bind('monthly_fee', 'number')} />
-        </Field>
-        <Field label="Valor de implantação (R$)">
-          <input type="number" min={0} step="0.01" {...bind('setup_fee', 'number')} />
-        </Field>
         <Field label="Cliente desde">
           <input type="date" {...bind('start_date')} />
         </Field>
-        <Field label="Dia de cobrança">
-          <input type="number" min={1} max={31} {...bind('billing_day', 'number')} />
+        <Field label="Tem mensalidade?">
+          <div className="seg">
+            <button type="button" className={hasMonthly ? 'on' : ''} onClick={() => setHasMonthly(true)}>
+              Sim
+            </button>
+            <button type="button" className={!hasMonthly ? 'on' : ''} onClick={() => setHasMonthly(false)}>
+              Não
+            </button>
+          </div>
         </Field>
+        {hasMonthly && (
+          <>
+            <Field label="Mensalidade (R$)">
+              <input type="number" min={0} step="0.01" {...bind('monthly_fee', 'number')} />
+            </Field>
+            <Field label="Dia de cobrança">
+              <input type="number" min={1} max={31} {...bind('billing_day', 'number')} />
+            </Field>
+          </>
+        )}
+
+        <div className="full" style={{ borderTop: '1px solid var(--border)', paddingTop: 14, marginTop: 4 }}>
+          <b>Pagamentos</b>
+          <div className="small muted">Valor de projetos (site, Google, sistema…) e plaquinhas deste cliente.</div>
+        </div>
+
+        {payItems.length > 0 && (
+          <div className="full">
+            <div className="list">
+              {payItems.map((i) => (
+                <div key={i.key} className="list-item">
+                  <button
+                    type="button"
+                    className="btn icon ghost sm"
+                    onClick={() => run(i.toggle)}
+                    title={i.paid ? 'Marcar como pendente' : 'Marcar como recebido'}
+                    style={{ color: i.paid ? 'var(--ok)' : 'var(--text-3)' }}
+                  >
+                    {i.paid ? <CheckCircle2 size={19} /> : <Circle size={19} />}
+                  </button>
+                  <div className="grow">
+                    <div className="title">{i.title}</div>
+                    <div className="meta">
+                      {fmtDate(i.date, { day: '2-digit', month: 'short', year: '2-digit' })}
+                      {i.meta && ` · ${i.meta}`}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <b style={{ fontVariantNumeric: 'tabular-nums' }}>{brl(i.amount)}</b>
+                    <div className={`small ${i.paid ? 'delta-up' : 'muted'}`}>{i.paid ? 'recebido' : 'a receber'}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="row small" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+              <span className="muted">Total {brl(payTotal)}</span>
+              <span>
+                <span className="delta-up">Recebido {brl(payDone)}</span> · <b>A receber {brl(payTotal - payDone)}</b>
+              </span>
+            </div>
+          </div>
+        )}
+
+        <Field label={payItems.length ? 'Lançar novo pagamento de projeto' : 'Forma de pagamento do projeto'} full>
+          <div className="chips">
+            {PLAN_KINDS.map((k) => (
+              <button type="button" key={k.id} className={`chip${plan.kind === k.id ? ' on' : ''}`} onClick={() => setP('kind', k.id)}>
+                {k.id === 'nenhum' && payItems.length ? 'Nenhum novo' : k.label}
+              </button>
+            ))}
+          </div>
+          <div className="small muted">{PLAN_KINDS.find((k) => k.id === plan.kind)?.hint}</div>
+        </Field>
+
+        {plan.kind !== 'nenhum' && (
+          <>
+            <Field label="O que foi vendido">
+              <input placeholder={planDesc() || 'Ex.: Site + Perfil no Google'} value={plan.description} onChange={(e) => setP('description', e.target.value)} />
+            </Field>
+            <Field label="Valor total do projeto (R$)">
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={plan.total || ''}
+                onChange={(e) => {
+                  const t = Number(e.target.value) || 0
+                  setPlan((p) => ({ ...p, total: t, downAmount: p.downAmount && p.downAmount !== p.total / 2 ? p.downAmount : t / 2 }))
+                }}
+              />
+            </Field>
+            <Field label="Meio de pagamento">
+              <select value={plan.method} onChange={(e) => setP('method', e.target.value)}>
+                {PAYMENT_METHODS.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </Field>
+            {plan.kind === 'parcelado' && (
+              <Field label="Número de parcelas">
+                <input type="number" min={2} max={48} value={plan.installments} onChange={(e) => setP('installments', Number(e.target.value) || 2)} />
+              </Field>
+            )}
+            {plan.kind === 'entrada' && (
+              <Field label="Valor da entrada (R$)">
+                <input type="number" min={0} step="0.01" value={plan.downAmount || ''} onChange={(e) => setP('downAmount', Number(e.target.value) || 0)} />
+              </Field>
+            )}
+            <Field label={plan.kind === 'avista' ? 'Data do pagamento' : plan.kind === 'parcelado' ? 'Data da 1ª parcela' : 'Data da entrada'}>
+              <input type="date" value={plan.firstDate} onChange={(e) => setP('firstDate', e.target.value)} />
+            </Field>
+            {plan.kind === 'entrada' && (
+              <Field label="Previsão de entrega (restante)">
+                <input type="date" value={plan.deliveryDate} onChange={(e) => setP('deliveryDate', e.target.value)} />
+              </Field>
+            )}
+            <label className="full row small" style={{ gap: 8 }}>
+              <input type="checkbox" checked={plan.firstPaid} onChange={(e) => setP('firstPaid', e.target.checked)} />
+              {plan.kind === 'avista' ? 'Já recebido' : plan.kind === 'parcelado' ? '1ª parcela já recebida' : 'Entrada já recebida'}
+            </label>
+            {preview.length > 0 && (
+              <div className="full small muted">
+                Ao salvar, entra no Financeiro:{' '}
+                {preview.map((e, idx) => (
+                  <span key={idx}>
+                    {idx > 0 && ' · '}
+                    {brl(e.amount)} em {fmtDate(e.due_date)}
+                    {e.paid ? ' (recebido)' : ''}
+                  </span>
+                ))}
+              </div>
+            )}
+          </>
+        )}
         <Field label="Status">
           <select {...bind('status')}>
             {STATUS.map((s) => (
