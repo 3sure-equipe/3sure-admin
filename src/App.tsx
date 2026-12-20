@@ -10,6 +10,7 @@ import { Ideias } from './pages/Ideias'
 import { Agenda } from './pages/Agenda'
 import { Financeiro } from './pages/Financeiro'
 import { Prospeccao } from './pages/Prospeccao'
+import { Sites } from './pages/Sites'
 
 function Gate() {
   const { partner, loading } = useAuth()
@@ -25,6 +26,7 @@ function Gate() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="clientes" element={<Clientes />} />
+        <Route path="sites" element={<Sites />} />
         <Route path="nfc" element={<VendasNfc />} />
         <Route path="prospeccao" element={<Prospeccao />} />
         <Route path="agenda" element={<Agenda />} />

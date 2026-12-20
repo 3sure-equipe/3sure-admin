@@ -6,6 +6,7 @@ import {
   Lightbulb,
   LayoutDashboard,
   LogOut,
+  MonitorSmartphone,
   Menu,
   Nfc,
   Search,
@@ -22,6 +23,7 @@ import { Avatar } from './ui'
 const NAV = [
   { to: '/', label: 'Painel', icon: LayoutDashboard, end: true },
   { to: '/clientes', label: 'Clientes', icon: Users },
+  { to: '/sites', label: 'Sites', icon: MonitorSmartphone },
   { to: '/nfc', label: 'Vendas NFC', icon: Nfc },
   { to: '/prospeccao', label: 'Prospecção', icon: Target },
   { to: '/agenda', label: 'Agenda', icon: CalendarCheck, badge: true },
@@ -127,6 +129,7 @@ function GlobalSearch({ onClose }: { onClose: () => void }) {
   const tasks = useTable('tasks').rows
   const ideas = useTable('ideas').rows
   const leads = useTable('leads').rows
+  const sites = useTable('sites').rows
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
@@ -136,11 +139,12 @@ function GlobalSearch({ onClose }: { onClose: () => void }) {
     return [
       ...pages.filter((p) => m(p.label)),
       ...clients.filter((c) => m(c.name) || m(c.contact_name) || m(c.instagram)).map((c) => ({ kind: 'Cliente', label: c.name, to: `/clientes?id=${c.id}` })),
+      ...sites.filter((w) => m(w.name) || m(w.site_url) || m(w.client_panel_url) || m(w.admin_panel_url)).map((w) => ({ kind: 'Site', label: w.name, to: `/sites?id=${w.id}` })),
       ...leads.filter((l) => m(l.business) || m(l.instagram)).map((l) => ({ kind: 'Lead', label: l.business, to: `/prospeccao?id=${l.id}` })),
       ...tasks.filter((t) => m(t.title)).map((t) => ({ kind: 'Tarefa', label: t.title, to: `/agenda?id=${t.id}` })),
       ...ideas.filter((i) => m(i.title) || m(i.description)).map((i) => ({ kind: 'Ideia', label: i.title, to: `/ideias?id=${i.id}` })),
     ].slice(0, 30)
-  }, [q, clients, tasks, ideas, leads])
+  }, [q, clients, tasks, ideas, leads, sites])
 
   const go = (to: string) => {
     nav(to)

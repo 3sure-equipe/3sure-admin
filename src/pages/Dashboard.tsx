@@ -17,6 +17,7 @@ const ENTITY: Record<string, string> = {
   finance_entries: 'lançamento',
   investments: 'investimento',
   leads: 'lead',
+  sites: 'site',
 }
 
 export function Dashboard() {

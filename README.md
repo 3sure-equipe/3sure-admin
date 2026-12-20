@@ -9,6 +9,7 @@ Painel administrativo interno da **3Sure — Tecnologia e Inovação**, feito pa
 |---|---|
 | **Painel** | Resumo do dia: sua agenda, lembretes automáticos, receita recorrente x meta, vendas NFC, resultado do mês, ideias em destaque, investimentos e atividade da equipe |
 | **Clientes** | Cadastro de clientes (ativos, pausados, encerrados), serviços, mensalidade, dia de cobrança, WhatsApp/Instagram em 1 clique |
+| **Sites** | Cada projeto com os 3 links separados: site do cliente, painel do cliente (dono do estabelecimento) e painel administrativo. Status (protótipo → no ar), copiar/abrir link, ver só um tipo de link
 | **Vendas NFC** | Registro de cada venda de plaquinha: modelo, quantidade, preço, custo, lucro, quem vendeu, pago/pendente, gráfico dos últimos 6 meses |
 | **Prospecção** | Funil de leads (arrastar entre etapas). Ao fechar, vira cliente com um clique |
 | **Agenda** | Tarefas com responsável, data, hora e prioridade. Lista (atrasadas/hoje/amanhã…) e calendário mensal (inclui dias de cobrança e lembretes de ideias) |
@@ -28,7 +29,7 @@ Sem configurar o Supabase, o painel abre em **modo demonstração** (dados de ex
 
 ## Colocar no ar (Supabase + Vercel)
 
-1. Crie um projeto no [Supabase](https://supabase.com) e rode `supabase/migrations/001_init.sql` no **SQL Editor**.
+1. Crie um projeto no [Supabase](https://supabase.com) e rode `supabase/migrations/001_init.sql` e depois `002_sites.sql` no **SQL Editor**.
    Isso cria as tabelas, libera acesso **somente** aos 3 e-mails dos sócios e bloqueia cadastro de qualquer outro e-mail.
 2. Em **Authentication → URL Configuration**, coloque a URL do site (ex.: `https://3sure-admin.vercel.app`) em *Site URL* e *Redirect URLs*.
 3. Na Vercel, importe este repositório e configure as variáveis:

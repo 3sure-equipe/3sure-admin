@@ -52,6 +52,11 @@ export function demoSeed(t: TableName): unknown[] {
         { ...base('l1', -3), business: 'Confeitaria Exemplo', segment: 'Confeitaria', contact_name: '', phone: '51999990010', instagram: '@confeitariaexemplo', stage: 'contatado', estimated_value: 900, next_action_date: d(1), owner: 'guilherme', notes: '' },
         { ...base('l2', -6, 'eduardo'), business: 'Restaurante Exemplo', segment: 'Restaurante', contact_name: 'Paulo', phone: '51999990011', instagram: '', stage: 'proposta', estimated_value: 1500, next_action_date: d(3), owner: 'eduardo', notes: '' },
       ]
+    case 'sites':
+      return [
+        { ...base('w1', -20), name: 'Café Exemplo', client_id: 'c1', segment: 'Cafeteria', status: 'no_ar', site_url: 'https://exemplo.com', client_panel_url: 'https://exemplo.com/painel', admin_panel_url: 'https://exemplo.com/admin', repo_url: '', owner: 'guilherme', notes: 'Projeto de exemplo do modo demonstração.' },
+        { ...base('w2', -4, 'eduardo'), name: 'Confeitaria Exemplo', client_id: null, segment: 'Confeitaria', status: 'prototipo', site_url: 'https://exemplo.com/confeitaria', client_panel_url: 'https://exemplo.com/confeitaria/painel', admin_panel_url: '', repo_url: '', owner: 'eduardo', notes: '' },
+      ]
     case 'settings':
       return [
         { ...base('s1'), key: 'meta_mrr', value: '1500' },

@@ -101,6 +101,20 @@ export type Activity = Base & {
   label: string
 }
 
+export type SiteStatus = 'prototipo' | 'desenvolvimento' | 'aprovacao' | 'no_ar' | 'pausado'
+export type Site = Base & {
+  name: string
+  client_id: string | null
+  segment: string
+  status: SiteStatus
+  site_url: string
+  client_panel_url: string
+  admin_panel_url: string
+  repo_url: string
+  owner: string | null
+  notes: string
+}
+
 export type Setting = Base & { key: string; value: string }
 
 export type Tables = {
@@ -111,6 +125,7 @@ export type Tables = {
   finance_entries: FinanceEntry
   investments: Investment
   leads: Lead
+  sites: Site
   activity: Activity
   settings: Setting
 }
