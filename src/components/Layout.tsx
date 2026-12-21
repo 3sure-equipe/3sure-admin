@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { exportAll, useTable } from '../lib/db'
+import { PushToggle } from './PushToggle'
 import { today } from '../lib/format'
 import { DEMO_MODE } from '../lib/supabase'
 import { Avatar } from './ui'
@@ -110,6 +111,7 @@ export function Layout() {
             <b>{partner?.short}</b>
             <span>Sócio 3Sure</span>
           </div>
+          <PushToggle />
           <button className="btn icon ghost" title="Baixar backup (JSON)" onClick={backup}>
             <Download size={17} />
           </button>
