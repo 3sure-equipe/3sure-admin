@@ -11,6 +11,7 @@ import { Agenda } from './pages/Agenda'
 import { Financeiro } from './pages/Financeiro'
 import { Prospeccao } from './pages/Prospeccao'
 import { Sites } from './pages/Sites'
+import { Vitrine } from './pages/Vitrine'
 
 function Gate() {
   const { partner, loading } = useAuth()
@@ -27,6 +28,7 @@ function Gate() {
         <Route index element={<Dashboard />} />
         <Route path="clientes" element={<Clientes />} />
         <Route path="sites" element={<Sites />} />
+        <Route path="vitrine" element={<Vitrine />} />
         <Route path="nfc" element={<VendasNfc />} />
         <Route path="prospeccao" element={<Prospeccao />} />
         <Route path="agenda" element={<Agenda />} />

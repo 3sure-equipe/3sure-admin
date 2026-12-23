@@ -113,6 +113,27 @@ export type Site = Base & {
   repo_url: string
   owner: string | null
   notes: string
+  /* vitrine (site público); ausentes até rodar 006_vitrine.sql */
+  showcase?: boolean
+  showcase_kind?: ShowcaseKind
+  showcase_text?: string
+  showcase_image?: string
+  showcase_featured?: boolean
+  showcase_order?: number
+}
+
+export type ShowcaseKind = 'cliente' | 'demonstracao'
+
+export type PromoTheme = 'padrao' | 'black_friday' | 'natal' | 'ano_novo' | 'especial'
+export type Promotion = Base & {
+  title: string
+  highlight: string
+  description: string
+  theme: PromoTheme
+  starts_on: string | null
+  ends_on: string | null
+  active: boolean
+  message: string
 }
 
 export type Setting = Base & { key: string; value: string }
@@ -126,6 +147,7 @@ export type Tables = {
   investments: Investment
   leads: Lead
   sites: Site
+  promotions: Promotion
   activity: Activity
   settings: Setting
 }

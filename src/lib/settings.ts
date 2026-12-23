@@ -2,7 +2,7 @@ import { insert, update, useTable } from './db'
 
 /** Configurações simples (chave/valor) compartilhadas entre os sócios. */
 export function useSettings() {
-  const { rows } = useTable('settings')
+  const { rows, loaded } = useTable('settings')
   const get = (key: string, fallback = 0) => {
     const r = rows.find((s) => s.key === key)
     return r ? Number(r.value) || 0 : fallback
@@ -12,5 +12,11 @@ export function useSettings() {
     if (r) await update('settings', r.id, { value: String(value) }, '')
     else await insert('settings', { key, value: String(value) })
   }
-  return { get, set }
+  const getText = (key: string) => rows.find((s) => s.key === key)?.value ?? ''
+  const setText = async (key: string, value: string) => {
+    const r = rows.find((s) => s.key === key)
+    if (r) await update('settings', r.id, { value }, '')
+    else await insert('settings', { key, value })
+  }
+  return { get, set, getText, setText, loaded }
 }

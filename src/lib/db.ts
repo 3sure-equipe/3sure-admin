@@ -114,6 +114,7 @@ const LABEL_FIELD: Partial<Record<TableName, string>> = {
   investments: 'title',
   leads: 'business',
   sites: 'name',
+  promotions: 'title',
 }
 
 async function logActivity(entity: TableName, action: string, row: Record<string, unknown>) {
@@ -184,7 +185,7 @@ export async function remove<T extends TableName>(t: T, id: string) {
 
 /** Exporta todas as tabelas como JSON (backup). */
 export async function exportAll() {
-  const names: TableName[] = ['clients', 'nfc_sales', 'ideas', 'tasks', 'finance_entries', 'investments', 'leads', 'sites', 'settings']
+  const names: TableName[] = ['clients', 'nfc_sales', 'ideas', 'tasks', 'finance_entries', 'investments', 'leads', 'sites', 'promotions', 'settings']
   await Promise.all(names.map((n) => load(n)))
   const out: Record<string, unknown[]> = {}
   names.forEach((n) => (out[n] = stores.get(n)?.rows ?? []))

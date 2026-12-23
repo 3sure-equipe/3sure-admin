@@ -10,6 +10,7 @@ Painel administrativo interno da **3Sure — Tecnologia e Inovação**, feito pa
 | **Painel** | Resumo do dia: sua agenda, lembretes automáticos, receita recorrente x meta, vendas NFC, resultado do mês, ideias em destaque, investimentos e atividade da equipe |
 | **Clientes** | Cadastro de clientes (ativos, pausados, encerrados), serviços, mensalidade, dia de cobrança, WhatsApp/Instagram em 1 clique |
 | **Sites** | Cada projeto com os 3 links separados: site do cliente, painel do cliente (dono do estabelecimento) e painel administrativo. Status (protótipo → no ar), copiar/abrir link, ver só um tipo de link
+| **Vitrine** | O que aparece no site público: projetos, promoções (Black Friday, Natal, começo do ano…) e contato |
 | **Vendas NFC** | Registro de cada venda de plaquinha: modelo, quantidade, preço, custo, lucro, quem vendeu, pago/pendente, gráfico dos últimos 6 meses |
 | **Prospecção** | Funil de leads (arrastar entre etapas). Ao fechar, vira cliente com um clique |
 | **Agenda** | Tarefas com responsável, data, hora e prioridade. Lista (atrasadas/hoje/amanhã…) e calendário mensal (inclui dias de cobrança e lembretes de ideias) |
@@ -17,6 +18,21 @@ Painel administrativo interno da **3Sure — Tecnologia e Inovação**, feito pa
 | **Financeiro** | Previsto para entrar x a pagar no mês (mensalidades dos clientes entram sozinhas), contas recorrentes, investimentos futuros com quanto guardar por mês, "quanto precisamos ter em conta" e projeção de caixa |
 
 Extras: busca global (**Ctrl + K**), atualização em tempo real entre os 3, backup em JSON (ícone de download no menu), funciona no celular.
+
+## Site vitrine (público)
+
+O site da bio do Instagram fica na pasta `vitrine/`. Tudo que aparece nele é gerenciado na aba **Vitrine** do painel:
+projetos (foto, descrição, selo Cliente/Demonstração), promoções com data para entrar e sair, e contato.
+
+Para ligar:
+
+1. No Supabase, **SQL Editor**: cole e rode `supabase/migrations/006_vitrine.sql`.
+2. Na Vercel, **Add New → Project**, importe este mesmo repositório e, em **Root Directory**, escolha `vitrine`.
+   Use as mesmas variáveis do painel: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+3. No painel, **Vitrine → Contato**: preencha WhatsApp e Instagram. Depois marque os projetos que podem aparecer.
+
+Textos de serviços, etapas e dúvidas: `vitrine/src/content.ts`. Rodar local: `cd vitrine && npm install && npm run dev`
+(sem Supabase, mostra projetos de exemplo que nunca entram no site publicado).
 
 ## Rodar localmente
 
