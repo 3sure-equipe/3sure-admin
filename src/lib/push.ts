@@ -49,3 +49,8 @@ export async function sendTest() {
   const { error } = await supabase!.rpc('push_test')
   if (error) throw new Error(error.message)
 }
+
+export async function sendEmailTest() {
+  const { error } = await supabase!.rpc('email_test')
+  if (error) throw new Error(error.message.includes('email_test') ? 'Falta rodar o SQL do e-mail diário no Supabase.' : error.message)
+}

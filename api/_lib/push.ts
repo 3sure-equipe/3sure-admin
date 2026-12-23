@@ -1,6 +1,6 @@
 // Monta os textos das notificações no celular (sem dependências de servidor).
 import { PARTNERS, partnerById, type Partner } from '../../src/config/partners.js'
-import { addDays } from './lembretes.js'
+import { addDays, type IdeaRow, type TaskRow } from './lembretes.js'
 
 export type Payload = {
   today: string
@@ -8,11 +8,15 @@ export type Payload = {
   vapid_private: string
   site_url: string
   subs: { email: string; endpoint: string; p256dh: string; auth: string }[]
-  tasks: { title: string; due_date: string; due_time: string | null; assignee: string | null; priority: string }[]
+  tasks: (TaskRow & { due_date: string })[]
   leads: { business: string; owner: string | null; next_action_date: string }[]
   receivables: { description: string; amount: number; due_date: string }[]
   billing: { name: string; monthly_fee: number; owner: string | null }[]
   ideas: { title: string }[]
+  ideas_due?: IdeaRow[]
+  ideas_practice?: IdeaRow[]
+  gmail_user?: string | null
+  gmail_app_password?: string | null
   activity: { actor: string; action: string; entity: string; label: string } | null
 }
 
@@ -42,7 +46,10 @@ export function dailyNote(d: Payload, p: Partner): Note {
   if (billing.length) lines.push(`💰 Cobrar hoje: ${list(billing.map((c) => `${c.name} (${brl(c.monthly_fee)})`))}`)
   if (d.receivables.length)
     lines.push(`💵 A receber: ${d.receivables.length} pagamento(s), ${brl(d.receivables.reduce((a, r) => a + Number(r.amount), 0))}`)
-  if (d.ideas.length) lines.push(`💡 Ideia pra hoje: ${list(d.ideas.map((i) => i.title), 2)}`)
+  const ideasToday = d.ideas_due ?? d.ideas
+  if (ideasToday.length) lines.push(`💡 Ideia pra hoje: ${list(ideasToday.map((i) => i.title), 2)}`)
+  const practice = d.ideas_practice ?? []
+  if (practice.length) lines.push(`🚀 Pôr em prática: ${list(practice.map((i) => i.title), 2)}`)
   if (next.length) lines.push(`🗓️ Próximos 7 dias: ${next.length} tarefa(s)`)
   if (!lines.length) lines.push('Nada marcado para hoje. Bom dia de vendas! 🚀')
 

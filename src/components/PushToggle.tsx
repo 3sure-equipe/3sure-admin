@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Bell, BellOff, BellRing } from 'lucide-react'
+import { Bell, BellOff, BellRing, Mail } from 'lucide-react'
 import { Modal, useRun } from './ui'
 import { DEMO_MODE } from '../lib/supabase'
-import { currentSubscription, disablePush, enablePush, isIOS, isStandalone, pushSupported, sendTest } from '../lib/push'
+import { currentSubscription, disablePush, enablePush, isIOS, isStandalone, pushSupported, sendEmailTest, sendTest } from '../lib/push'
 
 /** Botão do menu: ativa as notificações neste celular/computador. */
 export function PushToggle() {
@@ -19,11 +19,11 @@ export function PushToggle() {
 
   return (
     <>
-      <button className="btn icon ghost" title="Notificações no celular" onClick={() => setOpen(true)}>
+      <button className="btn icon ghost" title="Lembretes: celular e e-mail" onClick={() => setOpen(true)}>
         {on ? <BellRing size={17} /> : <Bell size={17} />}
       </button>
       {open && (
-        <Modal title="Notificações no celular" onClose={() => setOpen(false)}>
+        <Modal title="Lembretes diários" onClose={() => setOpen(false)}>
           <div className="stack" style={{ gap: 14 }}>
             <p className="text-2" style={{ margin: 0 }}>
               Todo dia às <b>7h</b> chega no celular o resumo do seu dia: tarefas de hoje e atrasadas, quem retornar, cobranças e o que vem na semana. Também avisa na hora quando outro sócio registra uma venda, cliente, tarefa ou pré-venda.
@@ -71,6 +71,22 @@ export function PushToggle() {
               </button>
             )}
             <div className="small muted">Cada sócio ativa no próprio celular, entrando com o próprio login. Dá para ativar em mais de um aparelho.</div>
+
+            <div className="stack" style={{ gap: 10, borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+              <div style={{ fontWeight: 700 }}>
+                <Mail size={16} style={{ verticalAlign: -3 }} /> E-mail diário
+              </div>
+              <p className="text-2" style={{ margin: 0 }}>
+                Todo dia às <b>7h</b> cada sócio recebe no e-mail: demandas <b>atrasadas, de hoje e de amanhã</b>, as <b>ideias com lembrete</b> para o dia e as <b>ideias aprovadas ou fixadas</b> para pôr em prática. Não precisa ativar — chega para os 3.
+              </p>
+              {!DEMO_MODE && (
+                <div>
+                  <button className="btn" disabled={busy} onClick={async () => { setBusy(true); await run(sendEmailTest, 'E-mail de teste enviado — confira sua caixa de entrada em 1 minuto'); setBusy(false) }}>
+                    <Mail size={16} /> Enviar e-mail de teste para mim
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </Modal>
       )}

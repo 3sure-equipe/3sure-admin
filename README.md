@@ -44,22 +44,24 @@ Sem configurar o Supabase, o painel abre em **modo demonstração** (dados de ex
 - **Listas (serviços, modelos de NFC, categorias):** `src/lib/options.ts`
 - **Logo:** `public/logo-full-t.png`, `public/logo-icon.png`
 
-## Lembretes por e-mail (automático)
+## E-mail diário de lembretes (automático)
 
-Todo dia por volta das **8h (horário de Brasília)** a Vercel chama `/api/lembretes`.
-Cada sócio recebe um e-mail com as demandas da Agenda que são dele (ou de "Todos os sócios") e estão
-**atrasadas, vencem hoje ou vencem amanhã**. Se não houver nada, nenhum e-mail é enviado.
+Todo dia às **7h (Brasília)** cada sócio recebe um e-mail com:
 
-Variáveis na Vercel (Settings → Environment Variables), **sem** o prefixo `VITE_`:
+- demandas da Agenda **atrasadas, de hoje e de amanhã** (as dele e as de "Todos");
+- **ideias com lembrete** para o dia (campo "Lembrar em" no mural);
+- **ideias para pôr em prática**: aprovadas ou fixadas no mural (até 6, as mais votadas primeiro).
 
-| Variável | O que é |
-|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY` | Chave **secreta** do Supabase (Project Settings → API Keys → `secret` / `service_role`) |
-| `GMAIL_USER` | `3sure.equipe@gmail.com` |
-| `GMAIL_APP_PASSWORD` | Senha de app do Gmail (Conta Google → Segurança → Verificação em duas etapas → Senhas de app) |
-| `CRON_SECRET` | Uma senha qualquer, longa, que protege o endereço |
+Quem dispara é o próprio Supabase (pg_cron), junto com o resumo no celular, chamando `/api/notificacoes`.
+**Não precisa configurar nada na Vercel.** A senha do Gmail fica guardada só no banco.
 
-Testar na hora (sem enviar): `https://3sure-admin.vercel.app/api/lembretes?chave=SEU_CRON_SECRET&simular`
-Enviar de verdade agora: `https://3sure-admin.vercel.app/api/lembretes?chave=SEU_CRON_SECRET`
+Para ligar:
 
-Código: `api/lembretes.ts` (envio) e `api/_lib/lembretes.ts` (quem recebe o quê e o visual do e-mail).
+1. No Gmail `3sure.equipe@gmail.com`, ative a verificação em duas etapas e crie uma **senha de app**
+   (myaccount.google.com/apppasswords): são 16 letras.
+2. No Supabase → **SQL Editor**, cole `supabase/migrations/005_email_diario.sql`, troque
+   `COLE_A_SENHA_DE_APP_DO_GMAIL` pela senha de app e rode. (Pode rodar de novo para trocar a senha.)
+3. No painel, clique no **sininho** → **Enviar e-mail de teste para mim**.
+
+Código: `api/notificacoes.ts` (envio) e `api/_lib/lembretes.ts` (quem recebe o quê e o visual do e-mail).
+
